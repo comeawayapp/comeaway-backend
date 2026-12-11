@@ -67,6 +67,7 @@ const UserSchema = new mongoose.Schema(
       enum: ["email", "google", "facebook", "apple"],
       default: "email",
     },
+    lastActive: { type: Date },
   },
   {
     timestamps: true,
