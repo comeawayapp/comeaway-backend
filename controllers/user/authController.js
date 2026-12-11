@@ -70,6 +70,10 @@ exports.login = async (req, res) => {
       gotuser = await user.findById(gotuser._id);
     }
 
+    // Update lastActive timestamp
+    gotuser.lastActive = new Date();
+    await gotuser.save();
+
     // Create a JWT token
     const token = jwt.sign({ _id: gotuser._id }, process.env.JWT_SECRET, {
       expiresIn: "30d",
@@ -150,6 +154,10 @@ exports.googleSignIn = async (req, res) => {
       existingUser = await user.findById(existingUser._id);
     }
 
+    // Update lastActive timestamp
+    existingUser.lastActive = new Date();
+    await existingUser.save();
+
     // Generate a JWT token for the user
     const token = jwt.sign({ _id: existingUser._id }, process.env.JWT_SECRET, {
       expiresIn: "30d",
@@ -226,6 +234,10 @@ exports.facebookSignIn = async (req, res) => {
       await checkAndRedeemEntitlement(existingUser.email, existingUser._id);
       existingUser = await user.findById(existingUser._id);
     }
+
+    // Update lastActive timestamp
+    existingUser.lastActive = new Date();
+    await existingUser.save();
 
     // Generate a JWT token for the user
     const token = jwt.sign({ _id: existingUser._id }, process.env.JWT_SECRET, {
@@ -338,6 +350,10 @@ exports.appleSignIn = async (req, res) => {
 
     // Check and update Pro status
     existingUser = await checkAndUpdateProStatus(existingUser);
+
+    // Update lastActive timestamp
+    existingUser.lastActive = new Date();
+    await existingUser.save();
 
     // Generate a JWT token for the user
     const token = jwt.sign({ _id: existingUser._id }, process.env.JWT_SECRET, {

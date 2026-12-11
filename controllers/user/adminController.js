@@ -5,7 +5,7 @@ const emailService = require("../../services/emailService");
 // Get All Users with Search and Filtering
 exports.getAllUsers = async (req, res) => {
   try {
-    const { query, type, activationMethod } = req.query;
+    const { query, type, activationMethod, sortBy, sortOrder } = req.query;
 
     // Active users only: not soft-deleted; status not inactive (or missing status treated as active)
     let filter = {
@@ -90,8 +90,17 @@ exports.getAllUsers = async (req, res) => {
       }
     }
 
-    // Execute the query
-    const users = await user.find(filter).select("-password");
+    // Build sort object
+    let sort = {};
+    if (sortBy && ["createdAt", "lastActive"].includes(sortBy)) {
+      sort[sortBy] = sortOrder === "asc" ? 1 : -1;
+    } else {
+      // Default sort by createdAt descending (newest first)
+      sort.createdAt = -1;
+    }
+
+    // Execute the query with sorting
+    const users = await user.find(filter).select("-password").sort(sort);
 
     // Add user type and activation method to each user
     const usersWithType = users.map((userDoc) => {
